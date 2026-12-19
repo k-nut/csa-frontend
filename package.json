@@ -22,6 +22,7 @@
   "devDependencies": {
     "@types/lodash": "^4.14.182",
     "@types/query-string": "^6.3.0",
+    "@types/react": "^18.3.0",
     "@types/react-datepicker": "^4.4.1",
     "@types/react-dom": "^18.0.5",
     "@types/react-router": "^5.1.18",
@@ -38,6 +39,9 @@
     "start": "vite",
     "build": "vite build",
     "dev": "vite"
+  },
+  "overrides": {
+    "@types/react": "$@types/react"
   },
   "browserslist": [
     ">0.2%",
