@@ -1,18 +1,18 @@
 import React, { FunctionComponent, useState } from "react";
 import { range } from "lodash";
-import moment from "moment";
 import { Button, Input } from "semantic-ui-react";
 import DatePicker from "react-datepicker";
 import { Bet } from "../models";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Api from "../services/Api";
 import toast from "../components/Toast";
+import { plainDateToDate, toPlainDate } from "../utils/date";
 
 const toDateString = (input: Date | null | undefined) => {
   if (!input) {
     return undefined;
   }
-  return moment(input).format("YYYY-MM-DD");
+  return toPlainDate(input).toString();
 };
 
 type BetProps = {
@@ -23,10 +23,10 @@ type BetProps = {
 const BetComponent: FunctionComponent<BetProps> = ({ bet, shareId }) => {
   const { start_date, end_date } = bet;
   const [startDate, setStartDate] = useState(
-    start_date ? moment(start_date).toDate() : null
+    start_date ? plainDateToDate(toPlainDate(start_date)) : null
   );
   const [endDate, setEndDate] = useState(
-    end_date ? moment(end_date).toDate() : null
+    end_date ? plainDateToDate(toPlainDate(end_date)) : null
   );
   const [value, setValue] = useState(bet.value);
   const queryClient = useQueryClient();
@@ -47,9 +47,17 @@ const BetComponent: FunctionComponent<BetProps> = ({ bet, shareId }) => {
     },
   });
 
+  const isSameDate = (
+    current: Date | null,
+    original: string | null | undefined
+  ) =>
+    current !== null &&
+    original != null &&
+    toPlainDate(current).equals(toPlainDate(original));
+
   const hasChange =
-    !moment(startDate).isSame(bet.start_date, "day") ||
-    !moment(endDate).isSame(bet.end_date, "day") ||
+    !isSameDate(startDate, bet.start_date) ||
+    !isSameDate(endDate, bet.end_date) ||
     value !== bet.value;
 
   const isValidNewBet = startDate && value;
@@ -57,21 +65,21 @@ const BetComponent: FunctionComponent<BetProps> = ({ bet, shareId }) => {
   const canAdd = bet.id ? hasChange : isValidNewBet;
 
   const months = range(12 * 20).map((i) => {
-    return moment.utc("2017-01-01").startOf("day").add(i, "months").toDate();
+    return plainDateToDate(
+      Temporal.PlainDate.from("2017-01-01").add({ months: i })
+    );
   });
 
   const halfMonths = range(12 * 20).map((i) => {
-    return moment.utc("2017-01-15").startOf("day").add(i, "months").toDate();
+    return plainDateToDate(
+      Temporal.PlainDate.from("2017-01-15").add({ months: i })
+    );
   });
   const startDates = [...months, ...halfMonths];
 
   const endMonths = range(12 * 10).map((i) => {
-    return moment
-      .utc("2017-01-01")
-      .add(i, "months")
-      .endOf("month")
-      .startOf("day")
-      .toDate();
+    const date = Temporal.PlainDate.from("2017-01-01").add({ months: i });
+    return plainDateToDate(date.with({ day: date.daysInMonth }));
   });
 
   const onSave = () => {

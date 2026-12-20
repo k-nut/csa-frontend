@@ -1,7 +1,7 @@
 import { Table } from "semantic-ui-react";
-import moment from "moment";
 import React from "react";
 import styled from "styled-components";
+import { formatDateWithMonth } from "../../utils/date";
 
 const BorderCell = styled.td`
   ${({ stationIndex }) =>
@@ -18,7 +18,7 @@ export function Member({ member, stationIndex }) {
       <Table.Cell> {member.phone} </Table.Cell>
       <Table.Cell>
         {member.join_date
-          ? moment(member.join_date).format("DD. MMM YYYY")
+          ? formatDateWithMonth(member.join_date)
           : ""}
       </Table.Cell>
     </Table.Row>

@@ -1,18 +1,18 @@
-import moment from "moment";
 import React from "react";
+import { formatMonthYear } from "../../utils/date";
 
 export function BetDuration({ bet }) {
   if (bet.end_date) {
     return (
       <div>
-        {moment(bet.start_date).format("MMM YY")} -{" "}
-        {moment(bet.end_date).format("MMM YY")}: <b>{bet.value}€</b>
+        {formatMonthYear(bet.start_date)} -{" "}
+        {formatMonthYear(bet.end_date)}: <b>{bet.value}€</b>
       </div>
     );
   }
   return (
     <div>
-      Ab {moment(bet.start_date).format("MMM YY")}: <b>{bet.value}€</b>
+      Ab {formatMonthYear(bet.start_date)}: <b>{bet.value}€</b>
     </div>
   );
 }

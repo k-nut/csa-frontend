@@ -3,7 +3,6 @@ import { Dropdown, Input, Table } from "semantic-ui-react";
 import { Link } from "react-router-dom";
 import { BetDuration } from "./BetDuration";
 import React from "react";
-import moment from "moment";
 
 export function Bet({ share, stations, changeProperty }) {
   const changeNote = _.debounce((_, v) => {
@@ -39,7 +38,7 @@ export function Bet({ share, stations, changeProperty }) {
       <Table.Cell>
         {share.bets
           ? [...share.bets]
-              .sort((a, b) => moment(b.start_date).diff(moment(a.start_date)))
+              .sort((a, b) => b.start_date.localeCompare(a.start_date))
               .map((bet) => <BetDuration key={bet.id} bet={bet} />)
           : ""}
       </Table.Cell>
