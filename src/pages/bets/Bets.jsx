@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import _ from "lodash";
 
 import { Checkbox, Input, Loader, Table } from "semantic-ui-react";
 import Api from "../../services/Api";
@@ -32,13 +31,8 @@ class Bets extends Component {
 
   componentDidMount() {
     function keyById(stations) {
-      return _.reduce(
-        stations,
-        (acc, station) => {
-          acc[station.id] = station.name;
-          return acc;
-        },
-        {}
+      return Object.fromEntries(
+        stations.map((station) => [station.id, station.name])
       );
     }
 
@@ -53,7 +47,9 @@ class Bets extends Component {
 
         this.setState({
           shares: newShares,
-          stations: _.sortBy(stations, "name"),
+          stations: stations.toSorted((left, right) =>
+            left.name.localeCompare(right.name)
+          ),
         });
       }
     );
@@ -62,9 +58,9 @@ class Bets extends Component {
   changeExistingShare(share, property, value) {
     share[property] = value;
     return Api.updateShare(share).then((updatedShare) => {
-      const newShares = _.cloneDeep(this.state.shares);
-      const index = _.findIndex(newShares, share);
-      newShares[index] = updatedShare;
+      const newShares = this.state.shares.map((existingShare) =>
+        existingShare === share ? updatedShare : existingShare
+      );
       this.setState({ shares: newShares });
       toast.success(`${updatedShare.name} aktualisiert!`, "", { timeOut: 500 });
     });
@@ -116,10 +112,14 @@ class Bets extends Component {
   }
 
   render() {
-    const shares = _.chain(this.state.shares)
+    const shares = this.state.shares
       .filter(filterNameAndStation(this.state.nameFilter))
-      .filter((share) => (this.state.showArchived ? true : !share.archived))
-      .sortBy(["station_id", "name"])
+      .filter((share) => this.state.showArchived || !share.archived)
+      .toSorted(
+        (left, right) =>
+          left.station_id - right.station_id ||
+          left.name.localeCompare(right.name)
+      )
       .map((share) => {
         return (
           <Bet
@@ -129,8 +129,7 @@ class Bets extends Component {
             key={share.id}
           />
         );
-      })
-      .value();
+      });
     return (
       <div>
         <div className="spaced">

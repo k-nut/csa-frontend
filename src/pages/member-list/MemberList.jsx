@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import _ from "lodash";
 import Api from "../../services/Api";
 import styled from "styled-components";
 import "./MemberList.print.css";
@@ -25,15 +24,17 @@ class MemberList extends Component {
 
   render() {
     const { members } = this.state;
-    const byStation = _.groupBy(members, "station_name");
+    const byStation = Object.groupBy(members, (member) => member.station_name);
 
-    const stations = _.map(byStation, (value, key) => (
+    const stations = Object.entries(byStation).map(([key, value]) => (
       <StationWithMembers members={value} station={key} key={key} />
     ));
 
     return (
       <Container>
-        {_.sortBy(stations, station => station.key.toLowerCase())}
+        {stations.toSorted((left, right) =>
+          left.key.localeCompare(right.key, undefined, { sensitivity: "base" })
+        )}
       </Container>
     );
   }

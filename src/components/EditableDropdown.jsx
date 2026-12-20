@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Dropdown } from "semantic-ui-react";
-import _ from "lodash";
 import { PlainButton, ButtonHoverContainer } from "./PlainButton";
 
 class EditableDropdown extends Component {
@@ -34,7 +33,7 @@ class EditableDropdown extends Component {
     if (!isEditing) {
       return (
         <ButtonHoverContainer>
-          {_.find(shares, { value }).text}
+          {shares.find((share) => share.value === value).text}
           <PlainButton onClick={this.toggleEdit}>
             <span role="img" aria-label="bearbeiten">
               ✏️

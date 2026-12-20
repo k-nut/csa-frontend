@@ -1,5 +1,4 @@
 import React, { FunctionComponent } from "react";
-import _ from "lodash";
 import { Checkbox, Input, Loader, Table } from "semantic-ui-react";
 import Api from "../../services/Api";
 import { filterNameAndStation } from "../../services/Utils";
@@ -47,28 +46,31 @@ const List: FunctionComponent = () => {
     });
   };
 
-  const filteredShares = _.chain(shares)
-    .filter(filterNameAndStation(query.get("name")))
-    .filter((share) => {
-      if (query.get("filterProblems")) {
-        return share.difference_today !== 0;
-      }
-      return true;
-    })
-    .filter((share) => {
-      if (!query.get("showArchived")) {
-        return !share.archived;
-      }
-      return true;
-    })
-    .filter((share) => {
-      if (query.get("showSecurityProblems")) {
-        return share.total_security !== EXPECTED_SECURITY;
-      }
-      return true;
-    })
-    .sortBy(["station_name", "name"])
-    .value();
+  const filteredShares = shares
+      .filter(filterNameAndStation(query.get("name")))
+      .filter((share) => {
+        if (query.get("filterProblems")) {
+          return share.difference_today !== 0;
+        }
+        return true;
+      })
+      .filter((share) => {
+        if (!query.get("showArchived")) {
+          return !share.archived;
+        }
+        return true;
+      })
+      .filter((share) => {
+        if (query.get("showSecurityProblems")) {
+          return share.total_security !== EXPECTED_SECURITY;
+        }
+        return true;
+      })
+    .toSorted(
+      (left, right) =>
+        left.station_name.localeCompare(right.station_name) ||
+        left.name.localeCompare(right.name)
+    );
   return (
     <div>
       <HeaderRow>

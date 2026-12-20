@@ -1,5 +1,4 @@
 import React, { FunctionComponent, useState } from "react";
-import { range } from "lodash";
 import { Button, Input } from "semantic-ui-react";
 import DatePicker from "react-datepicker";
 import { Bet } from "../models";
@@ -7,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Api from "../services/Api";
 import toast from "../components/Toast";
 import { plainDateToDate, toPlainDate } from "../utils/date";
+import { range } from "../utils/collections";
 
 const toDateString = (input: Date | null | undefined) => {
   if (!input) {

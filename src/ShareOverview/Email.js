@@ -1,4 +1,3 @@
-import * as _ from "lodash";
 import { formatDate, toEpochMs, toZonedDateTime } from "../utils/date";
 
 const getDifferenceText = (share, deposits, to) => {
@@ -24,7 +23,10 @@ const getDifferenceText = (share, deposits, to) => {
     })
     .join("\n\n");
 
-  const totalDeposits = _.sumBy(validDeposits, "amount");
+  const totalDeposits = validDeposits.reduce(
+    (total, deposit) => total + deposit.amount,
+    0
+  );
 
   const months = [
     "Januar",

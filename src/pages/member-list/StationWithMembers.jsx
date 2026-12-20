@@ -1,9 +1,4 @@
 import styled from "styled-components";
-import flow from "lodash/fp/flow";
-import groupBy from "lodash/fp/groupBy";
-import values from "lodash/fp/values";
-import sortBy from "lodash/fp/sortBy";
-import _ from "lodash";
 import React, { Fragment } from "react";
 import { Table } from "semantic-ui-react";
 import { TableHeader } from "./TableHeader";
@@ -22,13 +17,13 @@ const ShareHeader = styled.h2`
 `;
 
 export function StationWithMembers({ members, station }) {
-  const grouped = flow(
-    groupBy("share_id"),
-    values,
-    sortBy(x => x[0].join_date)
-  )(members);
-  const withColor = _.flatMap(grouped, (group, index) =>
-    group.map(member => ({ ...member, stationIndex: index }))
+  const grouped = Object.values(
+    Object.groupBy(members, (member) => member.share_id)
+  ).toSorted((left, right) =>
+    (left[0].join_date ?? "").localeCompare(right[0].join_date ?? "")
+  );
+  const withColor = grouped.flatMap((group, index) =>
+    group.map((member) => ({ ...member, stationIndex: index }))
   );
   return (
     <Fragment>
