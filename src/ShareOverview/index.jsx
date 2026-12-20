@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Button, Form, Header, Table } from "semantic-ui-react";
 import Api from "../services/Api";
-import { debounce, sortBy } from "lodash";
+import { debounce } from "../utils/collections";
 import "./ShareOverview.css";
 import "react-datepicker/dist/react-datepicker.css";
 import toast from "../components/Toast";
@@ -67,7 +67,8 @@ class ShareOverview extends Component {
   }, 500);
 
   render() {
-    const deposits = sortBy(this.state.deposits, "timestamp")
+    const deposits = this.state.deposits
+      .toSorted((left, right) => left.timestamp.localeCompare(right.timestamp))
       .reverse()
       .map((deposit) => {
         return (

@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Input, Table } from "semantic-ui-react";
-import _ from "lodash";
 
 import Api from "../../services/Api";
 import NewMember from "./NewMember";
@@ -28,7 +27,11 @@ class Members extends Component {
   async loadMembers() {
     const membersResponse = await Api.getMembers();
 
-    this.setState({ members: _.sortBy(membersResponse.members, "name") });
+    this.setState({
+      members: membersResponse.members.toSorted((left, right) =>
+        left.name.localeCompare(right.name)
+      ),
+    });
   }
 
   async loadShares() {

@@ -1,11 +1,11 @@
-import _ from "lodash";
 import { Dropdown, Input, Table } from "semantic-ui-react";
 import { Link } from "react-router-dom";
 import { BetDuration } from "./BetDuration";
 import React from "react";
+import { debounce } from "../../utils/collections";
 
 export function Bet({ share, stations, changeProperty }) {
-  const changeNote = _.debounce((_, v) => {
+  const changeNote = debounce((_, v) => {
     changeProperty(share, "note", v.value);
   }, 500);
 
