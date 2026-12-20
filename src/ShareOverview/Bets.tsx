@@ -5,8 +5,8 @@ import Bet from "./Bet";
 import styled from "styled-components";
 import { useQuery } from "@tanstack/react-query";
 import { Bet as BetModel } from "../models";
-import moment from "moment";
 import { Loader } from "semantic-ui-react";
+import { toEpochMs } from "../utils/date";
 
 const BetContainer = styled.div`
   & > div {
@@ -32,14 +32,14 @@ const Bets: FunctionComponent<BetsProps> = ({ shareId }) => {
   const betsWithNew: BetModel[] = bets.concat({
     value: 0,
     share_id: shareId,
-    start_date: moment().toISOString(),
+    start_date: Temporal.Now.instant().toString(),
   } as BetModel);
   return (
     <BetContainer>
       {betsWithNew
         .sort(
           (a, b) =>
-            moment(b.start_date).valueOf() - moment(a.start_date).valueOf()
+            toEpochMs(b.start_date) - toEpochMs(a.start_date)
         )
         .map((bet) => (
           <Bet key={bet.id || "new"} shareId={shareId} bet={bet} />

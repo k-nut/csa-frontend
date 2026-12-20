@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from "react";
 import { Checkbox, Icon, Label, Table } from "semantic-ui-react";
-import moment from "moment";
 import { Deposit } from "../models";
+import { formatDate } from "../utils/date";
 
 type ChangeSet = Partial<Pick<Deposit, "ignore" | "is_security">>;
 
@@ -18,7 +18,7 @@ const DepositComponent: FunctionComponent<DepositComponentProps> = ({
     <Table.Row
       className={deposit.ignore || deposit.is_security ? "ignored" : ""}
     >
-      <Table.Cell>{moment(deposit.timestamp).format("DD.MM.YYYY")}</Table.Cell>
+      <Table.Cell>{formatDate(deposit.timestamp)}</Table.Cell>
       <Table.Cell> {deposit.amount} </Table.Cell>
       <Table.Cell>
         {deposit.title}

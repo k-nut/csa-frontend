@@ -1,19 +1,26 @@
-import moment from "moment";
 import * as _ from "lodash";
+import { formatDate, toEpochMs, toZonedDateTime } from "../utils/date";
 
 const getDifferenceText = (share, deposits, to) => {
-  const lastDecember = moment()
-    .startOf("year")
-    .subtract(1, "month");
+  const now = Temporal.Now.plainDateISO();
+  const lastDecember = Temporal.PlainDate.from({
+    year: now.year - 1,
+    month: 12,
+    day: 1,
+  }).toZonedDateTime(Temporal.Now.timeZoneId());
   const validDeposits = deposits
     .filter(deposit => !(deposit.ignore || deposit.is_security))
-    .filter(deposit => moment(deposit.timestamp).isAfter(lastDecember));
+    .filter(
+      deposit =>
+        Temporal.ZonedDateTime.compare(
+          toZonedDateTime(deposit.timestamp),
+          lastDecember
+        ) > 0
+    );
   const payments = validDeposits
-    .sort((a, b) => moment(a.timestamp) - moment(b.timestamp))
+    .sort((a, b) => toEpochMs(a.timestamp) - toEpochMs(b.timestamp))
     .map((deposit, index) => {
-      return `${index + 1}) ${moment(deposit.timestamp).format(
-        "DD.MM.YYYY"
-      )} - ${deposit.amount} Euro`;
+      return `${index + 1}) ${formatDate(deposit.timestamp)} - ${deposit.amount} Euro`;
     })
     .join("\n\n");
 
@@ -34,8 +41,8 @@ const getDifferenceText = (share, deposits, to) => {
     "Dezember"
   ];
 
-  const thisMonth = moment().month();
-  const thisYear = moment().year();
+  const thisMonth = now.month - 1;
+  const thisYear = now.year;
 
   const body = window.encodeURIComponent(`Hallo,
         
