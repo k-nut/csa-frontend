@@ -1,17 +1,28 @@
 import React, { Component } from "react";
 import { Input, Table } from "semantic-ui-react";
 
-import Api from "../../services/Api";
+import Api, { Member as MemberModel } from "../../services/Api";
 import NewMember from "./NewMember";
 import { Member } from "./Member";
 
-class Members extends Component {
-  constructor(props) {
+interface ShareOption {
+  value: number;
+  text: string;
+}
+
+interface State {
+  shares: ShareOption[];
+  members: MemberModel[];
+  nameFilter: string;
+}
+
+class Members extends Component<{}, State> {
+  constructor(props: {}) {
     super(props);
     this.state = {
       shares: [],
       members: [],
-      nameFilter: ""
+      nameFilter: "",
     };
 
     this.loadShares = this.loadShares.bind(this);
@@ -19,38 +30,38 @@ class Members extends Component {
     this.componentDidMount = this.componentDidMount.bind(this);
   }
 
-  async componentDidMount() {
+  async componentDidMount(): Promise<void> {
     await this.loadShares();
     await this.loadMembers();
   }
 
-  async loadMembers() {
+  async loadMembers(): Promise<void> {
     const membersResponse = await Api.getMembers();
 
     this.setState({
-      members: membersResponse.members.toSorted((left, right) =>
-        left.name.localeCompare(right.name)
+      members: membersResponse.toSorted((left, right) =>
+        (left.name ?? "").localeCompare(right.name ?? "")
       ),
     });
   }
 
-  async loadShares() {
+  async loadShares(): Promise<void> {
     const shares = await Api.getShares();
-    const shareValues = shares.map(share => ({
+    const shareValues = shares.map((share) => ({
       value: share.id,
-      text: share.name
+      text: share.name,
     }));
 
     this.setState({ shares: shareValues });
   }
 
-  updateNameFilter(event) {
+  updateNameFilter(event: React.ChangeEvent<HTMLInputElement>): void {
     this.setState({ nameFilter: event.target.value });
   }
 
   render() {
     const { members, shares, nameFilter } = this.state;
-    const matchNameIgnoreCase = member =>
+    const matchNameIgnoreCase = (member: MemberModel) =>
       member.name &&
       member.name.toLowerCase().indexOf(nameFilter.toLowerCase()) !== -1;
     const filteredMembers = members.filter(matchNameIgnoreCase);
@@ -74,7 +85,7 @@ class Members extends Component {
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {filteredMembers.map(member => (
+            {filteredMembers.map((member) => (
               <Member
                 member={member}
                 key={member.id}
