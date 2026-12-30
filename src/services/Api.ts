@@ -15,8 +15,14 @@ export interface ShareModel {
   total_deposits: number;
   total_security: number;
 }
-// eslint-disable-next-line
-type Member = any;
+
+export interface Member {
+  id: number;
+  name: string | null;
+  email: string;
+  phone: string;
+  share_id?: number;
+}
 
 class Api {
   private async request<T>(
@@ -144,11 +150,13 @@ class Api {
     );
   };
 
-  getMembers = (filters?: { active: boolean }) => {
+  getMembers = (filters?: { active: boolean }): Promise<Member[]> => {
     const queryParams = filters
       ? `?${new URLSearchParams(filters as any)}`
       : "";
-    return this.request(`/members${queryParams}`);
+    return this.request<{ members: Member[] }>(`/members${queryParams}`).then(
+      (data) => data.members
+    );
   };
 
   deleteBet = (shareId: number, betId: number) => {
