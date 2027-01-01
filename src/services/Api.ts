@@ -159,10 +159,17 @@ class Api {
     );
   };
 
-  deleteBet = (shareId: number, betId: number) => {
-    return this.request(`/shares/${shareId}/bets/${betId}`, {
-      method: "DELETE",
-    });
+  deleteBet = async (shareId: number, betId: number): Promise<void> => {
+    const response = await this.requestUnChecked(
+      `/shares/${shareId}/bets/${betId}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete bet: ${response.status}`);
+    }
   };
 
   postBet = (shareId: number, bet: Bet) => {
@@ -195,10 +202,13 @@ class Api {
     });
   };
 
-  deleteMember = (memberId: number) => {
-    return this.request(`/members/${memberId}`, {
+  deleteMember = async (memberId: number): Promise<void> => {
+    const response = await this.requestUnChecked(`/members/${memberId}`, {
       method: "DELETE",
     });
+    if (!response.ok) {
+      throw new Error(`Failed to delete member: ${response.status}`);
+    }
   };
 
   createMember = (member: Member) => {
